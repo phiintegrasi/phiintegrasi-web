@@ -10,75 +10,57 @@
   --font-sans: "Helvetica Neue", "TeX Gyre Heros", Helvetica, Arial, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Brand blue action ramp — cyan -> blue -> navy (mengikuti logo PT PHI Integrasi) */
-  --color-primary-50: #eff8fd;
-  --color-primary-100: #dbf0f9;
-  --color-primary-200: #a9dcf0;
+  /* Official PT PHI Integrasi Logo Color Ramp (#03045E -> #023E8A -> #0077B6 -> #00B4D8 -> #90E0EF -> #CAF0F8) */
+  --color-primary-50: #f0f9ff;
+  --color-primary-100: #caf0f8;
+  --color-primary-200: #ade8f4;
   --color-primary-300: #90e0ef;
   --color-primary-400: #00b4d8;
-  --color-primary-500: #0097c7;
+  --color-primary-500: #0096c7;
   --color-primary-600: #0077b6;
   --color-primary-700: #023e8a;
-  --color-primary-800: #02337a;
-  --color-primary-900: #02255e;
+  --color-primary-800: #022b6e;
+  --color-primary-900: #03195e;
   --color-primary-950: #03045e;
 
-  /* Brand cyan ramp — penanda status verifikasi / HAKI (secondary + teal dipetakan ke sini) */
-  --color-secondary-50: #effbfd;
-  --color-secondary-100: #d7f5fa;
-  --color-secondary-200: #a5e9f4;
-  --color-secondary-300: #90e0ef;
-  --color-secondary-400: #00b4d8;
-  --color-secondary-500: #0097c7;
-  --color-secondary-600: #0077b6;
-  --color-secondary-700: #023e8a;
-  --color-secondary-800: #02337a;
-  --color-secondary-900: #02255e;
-  --color-secondary-950: #03045e;
-
-  --color-teal-50: #effbfd;
-  --color-teal-100: #d7f5fa;
-  --color-teal-200: #a5e9f4;
-  --color-teal-300: #90e0ef;
-  --color-teal-400: #00b4d8;
-  --color-teal-500: #0097c7;
-  --color-teal-600: #0077b6;
-  --color-teal-700: #023e8a;
-  --color-teal-800: #02337a;
-  --color-teal-900: #02255e;
-  --color-teal-950: #03045e;
-
-  /* Neutral ramp — kertas arsitektural, permukaan, tinta navy & teks redup */
-  --color-paper: #f7f5ee;
-  --color-surface: #efece2;
+  /* FigCraft Exact Semantic Tokens */
+  --color-canvas: #f6f9fc;
+  --color-paper: #f6f9fc;
+  --color-surface: #eaf2f9;
+  --color-icon-bg: #e6f4fb;
   --color-ink: #03045e;
-  --color-muted: #46546b;
-  --color-muted-soft: #7e97ac;
-  --color-line: #c9d6df;
-  --color-line-soft: #dde8ef;
+  --color-royal: #023e8a;
+  --color-brand-blue: #0077b6;
+  --color-brand-cyan: #00b4d8;
+  --color-ice: #90e0ef;
+  --color-ice-light: #caf0f8;
+  --color-muted: #47586e;
+  --color-subtle: #64748b;
+  --color-line: #d5e3f0;
+  --color-line-soft: #e2eef8;
 
-  /* Dark navy — latar gelap, kartu, garis & teks terang */
-  --color-navy: #0a1b52;
-  --color-navy-card: #16337a;
-  --color-navy-line: #2a4a8c;
-  --color-navy-text: #c7d4e8;
-  --color-navy-accent: #90e0ef;
+  /* Deep Navy Consultation Card Surfaces */
+  --color-dark-bg: #03045e;
+  --color-dark-card: #081a6b;
+  --color-dark-line: #17368a;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--color-paper);
+    background-color: var(--color-canvas);
     color: var(--color-ink);
     overflow-x: hidden;
   }
 
   dialog::backdrop {
-    background-color: rgba(10, 27, 82, 0.68);
+    background-color: rgba(3, 4, 94, 0.55);
   }
 }
 

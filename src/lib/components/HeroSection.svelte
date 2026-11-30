@@ -1,78 +1,64 @@
 <script>
-  import { Button } from 'flowbite-svelte';
-  import { ArrowRightOutline } from 'flowbite-svelte-icons';
+  let { hero, scrollY = 0, viewportH = 900, reducedMotion = false } = $props();
 
-  let { hero, brand } = $props();
+  const clampedHeroScroll = $derived(
+    reducedMotion ? 0 : Math.min(Math.max(scrollY, 0), viewportH * 1.1)
+  );
+  const copyOffset = $derived(clampedHeroScroll * 0.16);
+  const copyOpacity = $derived(
+    reducedMotion ? 1 : Math.max(0.12, 1 - clampedHeroScroll / (viewportH * 0.85))
+  );
 </script>
 
-<section id="home" class="border-b border-line bg-paper dark:border-navy-line dark:bg-navy">
-  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-    <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-      <!-- Kolom Narasi Hero -->
-      <div class="lg:col-span-5">
-        <p class="font-mono text-xs font-bold uppercase tracking-wider text-primary-700 dark:text-primary-400">
-          {hero.eyebrow}
-        </p>
+<!-- Full-Bleed 100svh Hero Window Over the Continuous Parallax Backdrop -->
+<section
+  aria-label="Hero"
+  class="relative z-10 flex min-h-[100svh] w-full items-center overflow-hidden"
+>
+  <!-- Subtle left-side contrast gradient over shared parallax canvas -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/65 via-ink/25 to-transparent"
+  ></div>
 
-        <h1
-          class="mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-[3.6rem] lg:leading-[1.05] dark:text-white"
+  <!-- Foreground Hero Copy & Clean Actions -->
+  <div class="relative z-10 mx-auto w-full max-w-[1440px] px-[18px] pt-24 pb-20 sm:px-8 lg:px-14 lg:pt-28 lg:pb-24">
+    <div
+      style="transform: translate3d(0, {copyOffset}px, 0); opacity: {copyOpacity};"
+      class="flex max-w-[660px] flex-col items-start gap-5 will-change-transform sm:gap-6"
+    >
+      <h1
+        class="hidden whitespace-pre-line text-[48px] leading-[1.07] font-bold tracking-[-0.02em] text-white sm:block lg:text-[64px]"
+      >
+        {hero.headline}
+      </h1>
+      <h1
+        class="whitespace-pre-line text-[36px] leading-[1.1] font-bold tracking-[-0.015em] text-white sm:hidden"
+      >
+        {hero.headlineMobile}
+      </h1>
+
+      <p class="hidden max-w-[600px] text-[17px] leading-[1.58] text-ice-light sm:block lg:text-[18px]">
+        {hero.subtitle}
+      </p>
+      <p class="max-w-[330px] text-[15px] leading-[1.54] text-ice-light sm:hidden">
+        {hero.subtitleMobile}
+      </p>
+
+      <div class="mt-1 flex flex-wrap items-center gap-3.5">
+        <a
+          href={hero.ctaHref}
+          class="inline-flex h-[46px] items-center justify-center rounded-full bg-white px-7 text-[14px] font-bold text-ink shadow-md transition-all duration-150 hover:bg-ice-light active:scale-[0.99] lg:h-[50px] lg:px-9 lg:text-[15px]"
         >
-          {hero.headline}
-        </h1>
+          {hero.cta}
+        </a>
 
-        <p class="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-[17px] sm:leading-8 dark:text-navy-text">
-          {hero.subheadline}
-        </p>
-
-        <div class="mt-8 flex flex-wrap items-center gap-5">
-          <Button
-            color="primary"
-            size="md"
-            href="#kontak"
-            class="rounded-md font-semibold cursor-pointer"
-          >
-            {hero.primaryCtaText}
-            <ArrowRightOutline class="ms-2 h-4 w-4" />
-          </Button>
-
-          <a
-            href={brand.githubOrgUrl || 'https://github.com/phiintegrasi'}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 text-[15px] font-bold text-ink underline decoration-line underline-offset-4 hover:text-primary-700 dark:text-white dark:hover:text-primary-300"
-          >
-            {hero.secondaryCtaText}
-          </a>
-        </div>
-
-        <!-- Ringkasan Bukti Teknis -->
-        <dl class="mt-10 grid grid-cols-1 gap-6 border-t border-line pt-6 sm:grid-cols-3 dark:border-navy-line">
-          {#each hero.evidence as ev}
-            <div>
-              <dt class="text-[15px] font-bold leading-snug text-ink dark:text-white">{ev.value}</dt>
-              <dd class="mt-1 text-[13px] leading-snug text-muted dark:text-navy-text">{ev.note}</dd>
-            </div>
-          {/each}
-        </dl>
-      </div>
-
-      <!-- Kolom Ilustrasi Topologi Isometrik -->
-      <div class="lg:col-span-7">
-        <figure>
-          <img
-            src={hero.topologySrc}
-            alt="Ilustrasi isometrik topologi infrastruktur TI terpadu"
-            width="1005"
-            height="540"
-            fetchpriority="high"
-            class="aspect-[1005/540] w-full rounded-sm"
-          />
-          <figcaption
-            class="mt-3 border-t border-line pt-3 text-[13px] leading-relaxed text-muted dark:border-navy-line dark:text-navy-text"
-          >
-            {hero.topologyCaption}
-          </figcaption>
-        </figure>
+        <a
+          href={hero.secondaryHref}
+          class="inline-flex h-[46px] items-center justify-center rounded-full border border-white/30 bg-ink/35 px-6 text-[14px] font-bold text-white backdrop-blur-xs transition-colors hover:border-ice hover:bg-ink/60 lg:h-[50px] lg:px-7 lg:text-[15px]"
+        >
+          {hero.secondaryCta}
+        </a>
       </div>
     </div>
   </div>

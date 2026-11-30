@@ -1,191 +1,178 @@
 <script>
-  import { Button, Input, Label, Select, Textarea, Alert } from 'flowbite-svelte';
-  import { WhatsappSolid, ArrowRightOutline } from 'flowbite-svelte-icons';
-
-  let { brand, contact, footer } = $props();
+  let { contact, selectedScope = $bindable('') } = $props();
 
   let senderName = $state('');
   let senderEmail = $state('');
-  let senderScope = $state('Jaringan Enterprise, Klaster Server HA & Aplikasi Backend');
-  let briefText = $state('');
-  let inlineNotice = $state('');
+  let summaryText = $state('');
+  let feedbackMsg = $state('');
+  let feedbackIsError = $state(false);
 
-  const waDigits = $derived(String(contact.phonePlaceholder ?? '').replace(/[^0-9]/g, ''));
+  // Keep selectedScope synchronized with active language options if unset or switched
+  $effect(() => {
+    const opts = contact.form.scopeOptions ?? [];
+    if (opts.length > 0 && (!selectedScope || !opts.includes(selectedScope))) {
+      selectedScope = opts[0];
+    }
+  });
 
-  const scopeOptions = $derived([
-    contact.form.scopeDefault,
-    'Aplikasi Web, Desktop & Mobile',
-    'Perangkat Keras IoT & AI On-Premise',
-    'Integrasi Protokol OCPP / Smart Mobility'
-  ]);
-
-  function handleInlineSubmit(e) {
+  function handleSubmit(e) {
     e.preventDefault();
-    if (!senderName.trim() || !senderEmail.trim() || !briefText.trim()) {
-      inlineNotice = 'Mohon lengkapi nama, email, dan ringkasan kebutuhan teknis.';
+    if (!senderName.trim() || !senderEmail.trim() || !summaryText.trim()) {
+      feedbackIsError = true;
+      feedbackMsg = contact.form.validationError;
       return;
     }
-    const subject = encodeURIComponent(`[Diskusi Arsitektur PHI Integrasi] ${senderName.trim()}`);
+
+    feedbackIsError = false;
+    feedbackMsg = contact.form.successNote;
+
+    const subject = encodeURIComponent(`[PT PHI Integrasi] ${senderName.trim()} — ${selectedScope}`);
     const body = encodeURIComponent(
-      `Nama / Organisasi: ${senderName.trim()}\nEmail: ${senderEmail.trim()}\nCakupan: ${senderScope}\n\nRingkasan Kebutuhan Teknis:\n${briefText.trim()}`
+      `${contact.form.nameLabel}: ${senderName.trim()}\n${contact.form.emailLabel}: ${senderEmail.trim()}\n${contact.form.scopeLabel}: ${selectedScope}\n\n${contact.form.summaryLabel}:\n${summaryText.trim()}`
     );
-    inlineNotice = 'Membuka klien email dengan draf pesan terstruktur...';
+
     window.location.href = `mailto:${contact.email}?subject=${subject}&body=${body}`;
   }
 </script>
 
-<!-- Konsultasi Arsitektur & Footer -->
-<section id="kontak" class="bg-navy text-paper">
-  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-    <div class="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
-      <!-- Informasi Kontak Teknis -->
-      <div class="lg:col-span-5">
-        <p class="font-mono text-xs font-bold uppercase tracking-wider text-navy-accent">
-          {contact.eyebrow}
-        </p>
-        <h2 class="mt-4 text-3xl font-bold leading-[1.18] tracking-tight text-paper">
+<!-- Full-Bleed Contact Section Over the Shared Parallax Backdrop (No Navy Box Shape) -->
+<section id="kontak" class="relative z-10 scroll-mt-20 overflow-hidden py-16 sm:py-20 lg:py-24">
+  <!-- Subtle left-side readability gradient matching Hero -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/75 via-ink/40 to-ink/15"
+  ></div>
+
+  <div class="relative z-10 mx-auto w-full max-w-[1440px] px-[18px] sm:px-8 lg:px-14">
+    <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <!-- Left Column (5 cols): Direct Typography & 2x2 Contact Grid Over Parallax -->
+      <div class="min-w-0 text-white lg:col-span-5">
+        <h2
+          class="text-[28px] leading-[1.16] font-bold tracking-[-0.015em] text-white sm:text-[34px] lg:text-[40px]"
+        >
           {contact.title}
         </h2>
-        <p class="mt-4 text-[15px] leading-relaxed text-navy-text">
-          {contact.subtitle}
+
+        <p class="mt-4 text-[14.5px] leading-[1.62] text-ice-light lg:text-[15.5px]">
+          {contact.desc}
         </p>
 
-        <dl class="mt-8 space-y-2">
-          {#each contact.details as detail}
-            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-              <dt class="w-36 shrink-0 text-[13.5px] font-bold text-navy-accent">{detail.key}</dt>
-              <dd class="text-[13.5px] text-paper">
-                {#if detail.type === 'email'}
-                  <a href="mailto:{detail.value}" class="underline underline-offset-4 hover:text-navy-accent">
-                    {detail.value}
-                  </a>
-                {:else if detail.type === 'phone'}
+        <!-- Clean Non-Overlapping 2x2 Contact Channels Grid -->
+        <dl class="mt-7 grid grid-cols-1 gap-x-6 gap-y-5 border-t border-white/20 pt-6 sm:grid-cols-2">
+          {#each contact.details as row}
+            <div class="min-w-0">
+              <dt class="text-[12px] font-bold tracking-[0.01em] text-ice">
+                {row.label}
+              </dt>
+              <dd class="mt-1 text-[13.5px] leading-[1.45] font-medium break-words text-white lg:text-[14px]">
+                {#if row.type === 'email'}
                   <a
-                    href="https://wa.me/{waDigits}"
+                    href="mailto:{row.value}"
+                    class="inline-block py-0.5 underline-offset-4 transition-colors hover:text-ice-light hover:underline"
+                  >
+                    {row.value}
+                  </a>
+                {:else if row.type === 'phone'}
+                  <a
+                    href="https://wa.me/{contact.whatsappDigits}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="underline underline-offset-4 hover:text-navy-accent"
+                    class="inline-block py-0.5 underline-offset-4 transition-colors hover:text-ice-light hover:underline"
                   >
-                    {detail.value}
+                    {row.value}
                   </a>
                 {:else}
-                  {detail.value}
+                  <span class="inline-block py-0.5">{row.value}</span>
                 {/if}
               </dd>
             </div>
           {/each}
         </dl>
+      </div>
 
-        <div class="mt-8 flex flex-wrap items-center gap-3">
-          <Button
-            size="sm"
-            href="https://wa.me/{waDigits}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="rounded-md bg-primary-600 font-semibold hover:bg-primary-500"
-          >
-            <WhatsappSolid class="me-2 h-4 w-4" />
-            Hubungi via WhatsApp
-          </Button>
+      <!-- Right Column (7 cols): Clean Structured White Consultation Form Card -->
+      <div class="min-w-0 lg:col-span-7">
+        <div
+          class="w-full rounded-[20px] border border-white/70 bg-white p-6 text-ink shadow-[0_24px_60px_rgba(3,4,94,0.28)] sm:p-8 lg:p-9"
+        >
+          <form onsubmit={handleSubmit} class="flex flex-col gap-4">
+            <!-- Balanced 2-Column Top Inputs -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div class="min-w-0">
+                <label for="phi-name" class="mb-1.5 block text-[12.5px] font-bold text-ink">
+                  {contact.form.nameLabel}
+                </label>
+                <input
+                  id="phi-name"
+                  type="text"
+                  bind:value={senderName}
+                  placeholder={contact.form.namePlaceholder}
+                  class="h-[44px] w-full rounded-[10px] border border-line bg-canvas px-3.5 text-[13.5px] text-ink placeholder:text-subtle focus:border-brand-blue focus:bg-white focus:ring-1 focus:ring-brand-blue focus:outline-none"
+                />
+              </div>
+
+              <div class="min-w-0">
+                <label for="phi-email" class="mb-1.5 block text-[12.5px] font-bold text-ink">
+                  {contact.form.emailLabel}
+                </label>
+                <input
+                  id="phi-email"
+                  type="email"
+                  bind:value={senderEmail}
+                  placeholder={contact.form.emailPlaceholder}
+                  class="h-[44px] w-full rounded-[10px] border border-line bg-canvas px-3.5 text-[13.5px] text-ink placeholder:text-subtle focus:border-brand-blue focus:bg-white focus:ring-1 focus:ring-brand-blue focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="phi-scope" class="mb-1.5 block text-[12.5px] font-bold text-ink">
+                {contact.form.scopeLabel}
+              </label>
+              <select
+                id="phi-scope"
+                bind:value={selectedScope}
+                class="h-[44px] w-full rounded-[10px] border border-line bg-canvas px-3.5 text-[13.5px] text-ink focus:border-brand-blue focus:bg-white focus:ring-1 focus:ring-brand-blue focus:outline-none"
+              >
+                {#each contact.form.scopeOptions as opt}
+                  <option value={opt} class="bg-white text-ink">{opt}</option>
+                {/each}
+              </select>
+            </div>
+
+            <div>
+              <label for="phi-summary" class="mb-1.5 block text-[12.5px] font-bold text-ink">
+                {contact.form.summaryLabel}
+              </label>
+              <textarea
+                id="phi-summary"
+                rows="3"
+                bind:value={summaryText}
+                placeholder={contact.form.summaryPlaceholder}
+                class="min-h-[90px] w-full rounded-[10px] border border-line bg-canvas px-3.5 py-2.5 text-[13.5px] leading-[1.5] text-ink placeholder:text-subtle focus:border-brand-blue focus:bg-white focus:ring-1 focus:ring-brand-blue focus:outline-none"
+              ></textarea>
+            </div>
+
+            {#if feedbackMsg}
+              <p
+                role="status"
+                class="rounded-[10px] border px-3.5 py-2 text-[12.5px] font-medium {feedbackIsError
+                  ? 'border-red-300 bg-red-50 text-red-800'
+                  : 'border-line bg-surface text-ink'}"
+              >
+                {feedbackMsg}
+              </p>
+            {/if}
+
+            <button
+              type="submit"
+              class="mt-1 inline-flex h-[46px] w-full cursor-pointer items-center justify-center rounded-full bg-brand-blue px-6 text-[14.5px] font-bold text-white transition-colors hover:bg-royal focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+            >
+              {contact.form.submitLabel}
+            </button>
+          </form>
         </div>
       </div>
-
-      <!-- Formulir Diskusi Kebutuhan Sistem -->
-      <div class="rounded-md border border-navy-line bg-navy-card p-7 sm:p-8 lg:col-span-7">
-        <form onsubmit={handleInlineSubmit} class="space-y-4">
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <Label for="contact-name" class="mb-1.5 text-[13.5px] font-bold text-paper">
-                {contact.form.nameLabel}
-              </Label>
-              <Input
-                id="contact-name"
-                type="text"
-                size="sm"
-                bind:value={senderName}
-                placeholder={contact.form.namePlaceholder}
-                class="rounded-md border-navy-line bg-navy text-paper placeholder-navy-text"
-              />
-            </div>
-
-            <div>
-              <Label for="contact-email" class="mb-1.5 text-[13.5px] font-bold text-paper">
-                {contact.form.emailLabel}
-              </Label>
-              <Input
-                id="contact-email"
-                type="email"
-                size="sm"
-                bind:value={senderEmail}
-                placeholder={contact.form.emailPlaceholder}
-                class="rounded-md border-navy-line bg-navy text-paper placeholder-navy-text"
-              />
-            </div>
-          </div>
-
-          <div>
-            <Label for="contact-scope" class="mb-1.5 text-[13.5px] font-bold text-paper">
-              {contact.form.scopeLabel}
-            </Label>
-            <Select
-              id="contact-scope"
-              size="sm"
-              bind:value={senderScope}
-              class="rounded-md border-navy-line bg-navy text-paper"
-            >
-              {#each scopeOptions as option}
-                <option value={option}>{option}</option>
-              {/each}
-            </Select>
-          </div>
-
-          <div>
-            <Label for="contact-brief" class="mb-1.5 text-[13.5px] font-bold text-paper">
-              {contact.form.briefLabel}
-            </Label>
-            <Textarea
-              id="contact-brief"
-              rows={4}
-              bind:value={briefText}
-              placeholder={contact.form.briefPlaceholder}
-              class="w-full rounded-md border-navy-line bg-navy text-sm text-paper placeholder-navy-text"
-            />
-          </div>
-
-          {#if inlineNotice}
-            <Alert color="blue" border class="rounded-md py-2 text-xs">
-              {inlineNotice}
-            </Alert>
-          {/if}
-
-          <Button
-            type="submit"
-            color="none"
-            class="w-full rounded-md bg-primary-400 font-bold text-navy hover:bg-primary-300 cursor-pointer"
-          >
-            {contact.form.submitLabel}
-            <ArrowRightOutline class="ms-2 h-4 w-4" />
-          </Button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Baris Hak Cipta & GitHub -->
-    <div
-      class="mt-12 flex flex-col justify-between gap-6 border-t border-navy-line pt-6 sm:flex-row sm:items-center"
-    >
-      <div class="flex flex-wrap items-center gap-5">
-        <img
-          src={brand.logo?.lockupDark ?? '/brand/phi-lockup-dark.svg'}
-          alt={brand.logo?.alt ?? brand.companyName}
-          width="119"
-          height="44"
-          loading="lazy"
-          class="h-11 w-auto"
-        />
-        <span class="text-[13.5px] text-navy-text">{footer?.copyright ?? brand.companyName}</span>
-      </div>
-      <span class="font-mono text-[13px] font-bold text-navy-accent">{footer?.right ?? ''}</span>
     </div>
   </div>
 </section>
