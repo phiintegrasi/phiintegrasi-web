@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86.424 86.424">
+  <title>PT PHI Integrasi Teknologi</title>
+  <style>
+    .l { fill: #023e8a; stroke: #03045e; }
+    .r { fill: #0077b6; stroke: #03045e; }
+    .c { fill: #00b4d8; stroke: #03045e; }
+    .a { stroke: #0077b6; }
+    @media (prefers-color-scheme: dark) {
+      .l, .r { fill: #00b4d8; stroke: #48cae4; }
+      .c { fill: #48cae4; stroke: #caf0f8; }
+      .a { stroke: #48cae4; }
+    }
+  </style>
+  <g transform="translate(9.074 0)" stroke-linejoin="round">
+    <polygon class="l" stroke-width="0.728" points="32.318,4.212 0.364,23.712 0.364,62.712 32.318,82.212 32.318,59.852 21.944,51.532 17.498,43.212 21.944,34.892 32.318,26.572"/>
+    <polygon class="r" stroke-width="0.728" points="35.958,4.212 67.912,23.712 67.912,62.712 35.958,82.212 35.958,59.852 46.332,51.532 50.778,43.212 46.332,34.892 35.958,26.572"/>
+    <polygon class="c" stroke-width="0.572" points="34.138,32.292 41.236,43.212 34.138,54.132 27.04,43.212"/>
+    <line class="a" x1="34.138" y1="0.572" x2="34.138" y2="25.012" stroke-width="1.144" stroke-linecap="round"/>
+    <line class="a" x1="34.138" y1="61.412" x2="34.138" y2="85.852" stroke-width="1.144" stroke-linecap="round"/>
+  </g>
+</svg>

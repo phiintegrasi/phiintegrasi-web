@@ -1,0 +1,1 @@
+{"name":"infra-hero","private":true,"scripts":{"render":"remotion render scene.jsx Fabric hero.mp4 --concurrency=3","poster":"remotion still scene.jsx Fabric poster.png --frame=36"},"dependencies":{"@remotion/cli":"4.0.547","remotion":"4.0.547","react":"19.2.0","react-dom":"19.2.0"}}

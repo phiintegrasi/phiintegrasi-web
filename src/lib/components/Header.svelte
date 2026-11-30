@@ -1,113 +1,80 @@
 <script>
-  let { brand, onOpenConsult, onOpenEditor } = $props();
-  let mobileMenuOpen = $state(false);
+  import { Navbar, NavBrand, NavHamburger, NavUl, NavLi, Button } from 'flowbite-svelte';
+  import { EditOutline } from 'flowbite-svelte-icons';
 
-  const navLinks = [
-    { href: "#layanan", label: "Solusi" },
-    { href: "#keunggulan", label: "Keunggulan" },
-    { href: "#portfolio", label: "Portofolio" },
-    { href: "#tentang-kami", label: "Tentang" },
-    { href: "#wawasan", label: "Insight" }
-  ];
+  let { brand, nav, headerCtaText, onOpenEditor } = $props();
+
+  const editorEnabled = $derived(
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('edit')
+  );
 </script>
 
-<!-- Top Utility Bar (#051118) -->
-<div class="bg-[#051118] text-xs py-2 border-b border-white/5">
-  <div class="container-wn flex flex-wrap items-center justify-between gap-2">
-    <span class="text-[#94a3b8]">
-      Mitra Transformasi Digital, IoT/EV &amp; Pengembangan Software Enterprise
-    </span>
-    <div class="flex items-center gap-4">
-      <a
-        href={brand.githubOrgUrl || "https://github.com/phiintegrasi"}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-[#94a3b8] hover:text-white transition-colors hidden sm:inline"
-      >
-        github.com/phiintegrasi ↗
-      </a>
-      <span class="font-semibold text-[#10b981]">3+ HAKI Kemenkumham RI</span>
-    </div>
-  </div>
-</div>
+<!-- Navigasi Utama -->
+<header class="sticky top-0 z-40 border-b border-line bg-paper dark:border-navy-line dark:bg-navy">
+  <Navbar
+    breakpoint="lg"
+    fluid={true}
+    navContainerClass="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+    class="bg-transparent px-0 py-3"
+  >
+    <NavBrand href="#home" class="gap-2.5">
+      <img
+        src={brand.logo?.lockupLight ?? '/brand/phi-lockup-light.svg'}
+        alt={brand.logo?.alt ?? brand.companyName}
+        width="124"
+        height="46"
+        class="h-11 w-auto dark:hidden"
+      />
+      <img
+        src={brand.logo?.lockupDark ?? '/brand/phi-lockup-dark.svg'}
+        alt={brand.logo?.alt ?? brand.companyName}
+        width="124"
+        height="46"
+        class="hidden h-11 w-auto dark:block"
+      />
+    </NavBrand>
 
-<!-- White Sticky Navbar (#FFFFFF) -->
-<header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-  <div class="container-wn flex items-center justify-between gap-4 min-h-[74px]">
-    <a href="#home" class="inline-flex items-center gap-2.5" aria-label={brand.companyName}>
-      <span class="w-8 h-8 rounded-lg bg-[#1d5bff] text-white font-bold text-base flex items-center justify-center shadow-sm">
-        P
-      </span>
-      <span class="text-lg font-bold tracking-tight text-[#0f172a]">
-        PHI Integrasi<span class="text-[#1d5bff]">.com</span>
-      </span>
-    </a>
-
-    <nav aria-label="Navigasi Utama" class="hidden lg:block">
-      <ul class="flex items-center gap-8 list-none m-0 p-0">
-        {#each navLinks as link}
-          <li>
-            <a
-              href={link.href}
-              class="text-sm font-medium text-[#475569] hover:text-[#1d5bff] transition-colors"
-            >
-              {link.label}
-            </a>
-          </li>
-        {/each}
-      </ul>
-    </nav>
-
-    <div class="flex items-center gap-2.5">
-      <button
-        type="button"
-        class="hidden sm:inline-flex items-center justify-center px-3.5 h-[42px] rounded-[10px] bg-[#eef4ff] text-[#1d5bff] text-xs font-bold hover:bg-[#1d5bff] hover:text-white transition-colors cursor-pointer"
-        onclick={onOpenEditor}
-        title="Buka Editor Data Situs"
-      >
-        Editor
-      </button>
-      <button type="button" class="btn-emerald" onclick={onOpenConsult}>
-        Konsultasi Gratis
-      </button>
-      <button
-        type="button"
-        class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 text-[#0f172a]"
-        aria-label="Menu Navigasi"
-        onclick={() => (mobileMenuOpen = !mobileMenuOpen)}
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          {#if mobileMenuOpen}
-            <path d="M18 6 6 18M6 6l12 12" />
-          {:else}
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          {/if}
-        </svg>
-      </button>
-    </div>
-  </div>
-
-  {#if mobileMenuOpen}
-    <div class="lg:hidden border-t border-slate-200 bg-white px-6 py-4 space-y-2">
-      {#each navLinks as link}
-        <a
-          href={link.href}
-          class="block py-2 text-sm font-medium text-[#475569] hover:text-[#1d5bff]"
-          onclick={() => (mobileMenuOpen = false)}
+    <div class="flex items-center gap-2 lg:order-2">
+      {#if editorEnabled}
+        <Button
+          size="sm"
+          color="alternative"
+          onclick={onOpenEditor}
+          class="hidden rounded-md font-mono text-xs sm:inline-flex cursor-pointer"
         >
-          {link.label}
-        </a>
-      {/each}
-      <button
-        type="button"
-        class="w-full mt-2 px-4 py-2.5 rounded-lg bg-[#eef4ff] text-[#1d5bff] text-xs font-bold"
-        onclick={() => {
-          mobileMenuOpen = false;
-          onOpenEditor();
-        }}
+          <EditOutline class="me-1.5 h-3.5 w-3.5" />
+          Editor Data
+        </Button>
+      {/if}
+
+      <Button
+        size="sm"
+        color="primary"
+        href="#kontak"
+        class="rounded-md font-semibold cursor-pointer"
       >
-        Buka Editor Data
-      </button>
+        {headerCtaText}
+      </Button>
+
+      <NavHamburger
+        name="Buka menu navigasi"
+        class="ms-0.5 rounded-md border border-line p-1.5 text-muted hover:bg-surface dark:border-navy-line dark:text-navy-text dark:hover:bg-navy"
+      />
     </div>
-  {/if}
+
+    <NavUl
+      class="lg:order-1"
+      classes={{
+        ul: 'mt-3 flex flex-col gap-1 rounded-md border border-line bg-paper p-3 lg:mt-0 lg:flex-row lg:items-center lg:gap-5 lg:border-0 lg:bg-transparent lg:p-0 dark:border-navy-line dark:bg-navy-card lg:dark:bg-transparent',
+        nonActive: 'text-sm font-medium text-ink hover:text-primary-700 dark:text-navy-text dark:hover:text-white',
+        active: 'text-sm font-semibold text-primary-700 dark:text-primary-400'
+      }}
+    >
+      {#each nav as link}
+        <NavLi href={link.href}>
+          {link.label}
+        </NavLi>
+      {/each}
+    </NavUl>
+  </Navbar>
 </header>

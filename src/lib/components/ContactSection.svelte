@@ -1,142 +1,191 @@
 <script>
-  let { brand, contact, onOpenConsult } = $props();
-  let quickEmail = $state("");
+  import { Button, Input, Label, Select, Textarea, Alert } from 'flowbite-svelte';
+  import { WhatsappSolid, ArrowRightOutline } from 'flowbite-svelte-icons';
 
-  function handleQuickMail(e) {
+  let { brand, contact, footer } = $props();
+
+  let senderName = $state('');
+  let senderEmail = $state('');
+  let senderScope = $state('Jaringan Enterprise, Klaster Server HA & Aplikasi Backend');
+  let briefText = $state('');
+  let inlineNotice = $state('');
+
+  const waDigits = $derived(String(contact.phonePlaceholder ?? '').replace(/[^0-9]/g, ''));
+
+  const scopeOptions = $derived([
+    contact.form.scopeDefault,
+    'Aplikasi Web, Desktop & Mobile',
+    'Perangkat Keras IoT & AI On-Premise',
+    'Integrasi Protokol OCPP / Smart Mobility'
+  ]);
+
+  function handleInlineSubmit(e) {
     e.preventDefault();
-    const subject = encodeURIComponent("Permintaan Konsultasi Arsitektur - PHI Integrasi");
+    if (!senderName.trim() || !senderEmail.trim() || !briefText.trim()) {
+      inlineNotice = 'Mohon lengkapi nama, email, dan ringkasan kebutuhan teknis.';
+      return;
+    }
+    const subject = encodeURIComponent(`[Diskusi Arsitektur PHI Integrasi] ${senderName.trim()}`);
     const body = encodeURIComponent(
-      `Halo Tim PT PHI Integrasi,\n\nMohon informasi lebih lanjut mengenai layanan IT & integrasi sistem.\nEmail pengirim: ${quickEmail || "(tidak diisi)"}`
+      `Nama / Organisasi: ${senderName.trim()}\nEmail: ${senderEmail.trim()}\nCakupan: ${senderScope}\n\nRingkasan Kebutuhan Teknis:\n${briefText.trim()}`
     );
+    inlineNotice = 'Membuka klien email dengan draf pesan terstruktur...';
     window.location.href = `mailto:${contact.email}?subject=${subject}&body=${body}`;
   }
 </script>
 
-<!-- Electric Blue CTA Banner inside White Band -->
-<section id="kontak" class="bg-white pb-20 pt-4">
-  <div class="container-wn">
-    <div
-      class="relative overflow-hidden rounded-3xl bg-[#1d5bff] p-8 sm:p-14 text-white shadow-xl shadow-blue-600/20"
-      data-aos="fade-up"
-    >
-      <!-- Subtle Decorative Circle matching FigCraft CTA Deco -->
-      <div
-        class="pointer-events-none absolute -right-16 -top-16 w-80 h-80 rounded-full bg-white/10"
-        aria-hidden="true"
-      ></div>
-
-      <div class="relative z-10 max-w-3xl">
-        <h2 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-tight text-white">
-          Siap Mempercepat Transformasi Digital Anda?
+<!-- Konsultasi Arsitektur & Footer -->
+<section id="kontak" class="bg-navy text-paper">
+  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+    <div class="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
+      <!-- Informasi Kontak Teknis -->
+      <div class="lg:col-span-5">
+        <p class="font-mono text-xs font-bold uppercase tracking-wider text-navy-accent">
+          {contact.eyebrow}
+        </p>
+        <h2 class="mt-4 text-3xl font-bold leading-[1.18] tracking-tight text-paper">
+          {contact.title}
         </h2>
-        <p class="mt-4 text-sm sm:text-base text-[#eef4ff] leading-relaxed max-w-2xl">
+        <p class="mt-4 text-[15px] leading-relaxed text-navy-text">
           {contact.subtitle}
         </p>
 
-        <div class="mt-8 flex flex-wrap items-center gap-4">
-          <button
-            type="button"
-            class="px-6 py-3.5 rounded-xl bg-white text-[#0f172a] text-sm font-bold hover:bg-[#eef4ff] transition-colors cursor-pointer"
-            onclick={onOpenConsult}
-          >
-            Jadwalkan Konsultasi →
-          </button>
-          <a
-            href="https://wa.me/6285148443939"
+        <dl class="mt-8 space-y-2">
+          {#each contact.details as detail}
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+              <dt class="w-36 shrink-0 text-[13.5px] font-bold text-navy-accent">{detail.key}</dt>
+              <dd class="text-[13.5px] text-paper">
+                {#if detail.type === 'email'}
+                  <a href="mailto:{detail.value}" class="underline underline-offset-4 hover:text-navy-accent">
+                    {detail.value}
+                  </a>
+                {:else if detail.type === 'phone'}
+                  <a
+                    href="https://wa.me/{waDigits}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline underline-offset-4 hover:text-navy-accent"
+                  >
+                    {detail.value}
+                  </a>
+                {:else}
+                  {detail.value}
+                {/if}
+              </dd>
+            </div>
+          {/each}
+        </dl>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <Button
+            size="sm"
+            href="https://wa.me/{waDigits}"
             target="_blank"
             rel="noopener noreferrer"
-            class="px-6 py-3.5 rounded-xl border border-white/40 text-white text-sm font-semibold hover:bg-white/10 transition-colors"
+            class="rounded-md bg-primary-600 font-semibold hover:bg-primary-500"
           >
-            WhatsApp {contact.phonePlaceholder} ↗
-          </a>
+            <WhatsappSolid class="me-2 h-4 w-4" />
+            Hubungi via WhatsApp
+          </Button>
         </div>
       </div>
+
+      <!-- Formulir Diskusi Kebutuhan Sistem -->
+      <div class="rounded-md border border-navy-line bg-navy-card p-7 sm:p-8 lg:col-span-7">
+        <form onsubmit={handleInlineSubmit} class="space-y-4">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <Label for="contact-name" class="mb-1.5 text-[13.5px] font-bold text-paper">
+                {contact.form.nameLabel}
+              </Label>
+              <Input
+                id="contact-name"
+                type="text"
+                size="sm"
+                bind:value={senderName}
+                placeholder={contact.form.namePlaceholder}
+                class="rounded-md border-navy-line bg-navy text-paper placeholder-navy-text"
+              />
+            </div>
+
+            <div>
+              <Label for="contact-email" class="mb-1.5 text-[13.5px] font-bold text-paper">
+                {contact.form.emailLabel}
+              </Label>
+              <Input
+                id="contact-email"
+                type="email"
+                size="sm"
+                bind:value={senderEmail}
+                placeholder={contact.form.emailPlaceholder}
+                class="rounded-md border-navy-line bg-navy text-paper placeholder-navy-text"
+              />
+            </div>
+          </div>
+
+          <div>
+            <Label for="contact-scope" class="mb-1.5 text-[13.5px] font-bold text-paper">
+              {contact.form.scopeLabel}
+            </Label>
+            <Select
+              id="contact-scope"
+              size="sm"
+              bind:value={senderScope}
+              class="rounded-md border-navy-line bg-navy text-paper"
+            >
+              {#each scopeOptions as option}
+                <option value={option}>{option}</option>
+              {/each}
+            </Select>
+          </div>
+
+          <div>
+            <Label for="contact-brief" class="mb-1.5 text-[13.5px] font-bold text-paper">
+              {contact.form.briefLabel}
+            </Label>
+            <Textarea
+              id="contact-brief"
+              rows={4}
+              bind:value={briefText}
+              placeholder={contact.form.briefPlaceholder}
+              class="w-full rounded-md border-navy-line bg-navy text-sm text-paper placeholder-navy-text"
+            />
+          </div>
+
+          {#if inlineNotice}
+            <Alert color="blue" border class="rounded-md py-2 text-xs">
+              {inlineNotice}
+            </Alert>
+          {/if}
+
+          <Button
+            type="submit"
+            color="none"
+            class="w-full rounded-md bg-primary-400 font-bold text-navy hover:bg-primary-300 cursor-pointer"
+          >
+            {contact.form.submitLabel}
+            <ArrowRightOutline class="ms-2 h-4 w-4" />
+          </Button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Baris Hak Cipta & GitHub -->
+    <div
+      class="mt-12 flex flex-col justify-between gap-6 border-t border-navy-line pt-6 sm:flex-row sm:items-center"
+    >
+      <div class="flex flex-wrap items-center gap-5">
+        <img
+          src={brand.logo?.lockupDark ?? '/brand/phi-lockup-dark.svg'}
+          alt={brand.logo?.alt ?? brand.companyName}
+          width="119"
+          height="44"
+          loading="lazy"
+          class="h-11 w-auto"
+        />
+        <span class="text-[13.5px] text-navy-text">{footer?.copyright ?? brand.companyName}</span>
+      </div>
+      <span class="font-mono text-[13px] font-bold text-navy-accent">{footer?.right ?? ''}</span>
     </div>
   </div>
 </section>
-
-<!-- Dark Footer (#071220) matching FigCraft Footer BG -->
-<footer class="bg-[#071220] text-white pt-16 pb-10">
-  <div class="container-wn">
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
-      <!-- Brand Column -->
-      <div class="lg:col-span-4 space-y-4">
-        <div class="inline-flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-lg bg-[#1d5bff] text-white font-bold text-base flex items-center justify-center">
-            P
-          </span>
-          <span class="text-lg font-bold tracking-tight text-white">
-            {brand.companyName}
-          </span>
-        </div>
-        <p class="text-xs sm:text-sm text-[#94a3b8] leading-relaxed max-w-sm">
-          Mitra pengembangan perangkat lunak, solusi AI lokal, infrastruktur jaringan enterprise,
-          dan ekosistem perangkat keras IoT/EV (OCPP) di Indonesia.
-        </p>
-        <div class="text-xs text-[#94a3b8] space-y-1 pt-1">
-          <div>Email: <a href="mailto:{contact.email}" class="text-[#38bdf8] hover:underline">{contact.email}</a></div>
-          <div>Lokasi: {brand.city}</div>
-        </div>
-      </div>
-
-      <!-- Menu Utama -->
-      <div class="lg:col-span-2 space-y-3">
-        <h3 class="text-sm font-bold text-[#38bdf8]">Menu Utama</h3>
-        <ul class="space-y-2.5 text-sm text-[#f8fafc]/90">
-          <li><a href="#home" class="hover:text-[#38bdf8]">Beranda</a></li>
-          <li><a href="#layanan" class="hover:text-[#38bdf8]">Solusi &amp; Layanan</a></li>
-          <li><a href="#portfolio" class="hover:text-[#38bdf8]">Portofolio</a></li>
-          <li><a href="#tentang-kami" class="hover:text-[#38bdf8]">Tentang Kami</a></li>
-          <li><a href="#wawasan" class="hover:text-[#38bdf8]">Insight &amp; Artikel</a></li>
-        </ul>
-      </div>
-
-      <!-- Layanan -->
-      <div class="lg:col-span-2 space-y-3">
-        <h3 class="text-sm font-bold text-[#38bdf8]">Layanan</h3>
-        <ul class="space-y-2.5 text-sm text-[#f8fafc]/90">
-          <li><a href="#layanan" class="hover:text-[#38bdf8]">AI &amp; OCR Lokal</a></li>
-          <li><a href="#layanan" class="hover:text-[#38bdf8]">Web, Desktop &amp; Rust</a></li>
-          <li><a href="#layanan" class="hover:text-[#38bdf8]">Jaringan &amp; Server HA</a></li>
-          <li><a href="#layanan" class="hover:text-[#38bdf8]">Ekosistem EV (OCPP)</a></li>
-        </ul>
-      </div>
-
-      <!-- Diskusi Cepat / Newsletter Box matching FigCraft FNL -->
-      <div class="lg:col-span-4 space-y-3">
-        <h3 class="text-sm font-bold text-[#38bdf8]">Diskusi Cepat</h3>
-        <form onsubmit={handleQuickMail} class="space-y-2.5">
-          <label for="footer-quick-email" class="sr-only">Masukkan email Anda</label>
-          <input
-            id="footer-quick-email"
-            type="email"
-            bind:value={quickEmail}
-            required
-            placeholder="Masukkan email Anda"
-            class="w-full rounded-xl bg-[#122134] border border-white/10 px-4 py-3 text-sm text-white placeholder-[#94a3b8] focus:border-[#1d5bff] focus:outline-none"
-          />
-          <button
-            type="submit"
-            class="w-full rounded-xl bg-[#1d5bff] hover:bg-[#1548cc] text-white font-bold text-xs tracking-widest uppercase py-3 transition-colors cursor-pointer"
-          >
-            KIRIM PERMINTAAN
-          </button>
-        </form>
-        <p class="text-xs text-[#94a3b8] leading-relaxed">
-          Terhubung langsung dengan arsitek sistem kami untuk konsultasi dan estimasi teknis.
-        </p>
-      </div>
-    </div>
-
-    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#94a3b8]">
-      <div>&copy; 2026 {brand.companyName} ({brand.domain}). Seluruh hak cipta dilindungi.</div>
-      <div class="flex flex-wrap items-center gap-3">
-        <a href={brand.githubOrgUrl} target="_blank" rel="noopener noreferrer" class="text-[#38bdf8] hover:underline">
-          github.com/phiintegrasi
-        </a>
-        <span>•</span>
-        <span>{contact.workingHours}</span>
-      </div>
-    </div>
-  </div>
-</footer>

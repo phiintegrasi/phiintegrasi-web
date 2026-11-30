@@ -1,219 +1,85 @@
 @import "tailwindcss";
+@plugin "flowbite/plugin";
 
-:root {
-  --bg-utility: #051118;
-  --bg-hero: #071822;
-  --bg-hero-card: #0e222e;
-  --bg-hero-box: #0b1e29;
-  --bg-hero-bar: #112a38;
-  --bg-footer: #071220;
-  --bg-footer-input: #122134;
+@custom-variant dark (&:where(.dark, .dark *));
 
-  --bg-white: #ffffff;
-  --bg-tint: #f4f7fb;
-  --bg-tint-blue: #eef4ff;
+@source "../node_modules/flowbite-svelte/dist";
+@source "../node_modules/flowbite-svelte-icons/dist";
 
-  --blue-primary: #1d5bff;
-  --blue-hover: #1548cc;
-  --blue-badge-on-blue: #3b72ff;
-  --cyan-light: #38bdf8;
-  --emerald-primary: #10b981;
-  --emerald-hover: #059669;
-
-  --ink-dark: #0f172a;
-  --ink-body: #475569;
-  --ink-muted: #64748b;
-  --ink-light-muted: #94a3b8;
-  --ink-white: #ffffff;
-
-  --border-light: #e2e8f0;
-  --border-dark: rgba(255, 255, 255, 0.12);
-
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+@theme {
+  --font-sans: "Helvetica Neue", "TeX Gyre Heros", Helvetica, Arial, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Brand blue action ramp — cyan -> blue -> navy (mengikuti logo PT PHI Integrasi) */
+  --color-primary-50: #eff8fd;
+  --color-primary-100: #dbf0f9;
+  --color-primary-200: #a9dcf0;
+  --color-primary-300: #90e0ef;
+  --color-primary-400: #00b4d8;
+  --color-primary-500: #0097c7;
+  --color-primary-600: #0077b6;
+  --color-primary-700: #023e8a;
+  --color-primary-800: #02337a;
+  --color-primary-900: #02255e;
+  --color-primary-950: #03045e;
+
+  /* Brand cyan ramp — penanda status verifikasi / HAKI (secondary + teal dipetakan ke sini) */
+  --color-secondary-50: #effbfd;
+  --color-secondary-100: #d7f5fa;
+  --color-secondary-200: #a5e9f4;
+  --color-secondary-300: #90e0ef;
+  --color-secondary-400: #00b4d8;
+  --color-secondary-500: #0097c7;
+  --color-secondary-600: #0077b6;
+  --color-secondary-700: #023e8a;
+  --color-secondary-800: #02337a;
+  --color-secondary-900: #02255e;
+  --color-secondary-950: #03045e;
+
+  --color-teal-50: #effbfd;
+  --color-teal-100: #d7f5fa;
+  --color-teal-200: #a5e9f4;
+  --color-teal-300: #90e0ef;
+  --color-teal-400: #00b4d8;
+  --color-teal-500: #0097c7;
+  --color-teal-600: #0077b6;
+  --color-teal-700: #023e8a;
+  --color-teal-800: #02337a;
+  --color-teal-900: #02255e;
+  --color-teal-950: #03045e;
+
+  /* Neutral ramp — kertas arsitektural, permukaan, tinta navy & teks redup */
+  --color-paper: #f7f5ee;
+  --color-surface: #efece2;
+  --color-ink: #03045e;
+  --color-muted: #46546b;
+  --color-muted-soft: #7e97ac;
+  --color-line: #c9d6df;
+  --color-line-soft: #dde8ef;
+
+  /* Dark navy — latar gelap, kartu, garis & teks terang */
+  --color-navy: #0a1b52;
+  --color-navy-card: #16337a;
+  --color-navy-line: #2a4a8c;
+  --color-navy-text: #c7d4e8;
+  --color-navy-accent: #90e0ef;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
 
-html {
-  scroll-behavior: smooth;
-  font-size: 16px;
-}
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    overflow-x: hidden;
+  }
 
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-  background-color: var(--bg-white);
-  color: var(--ink-dark);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
-
-button,
-input,
-textarea,
-select {
-  font-family: inherit;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-:focus-visible {
-  outline: 2px solid var(--blue-primary);
-  outline-offset: 2px;
-}
-
-.container-wn {
-  width: min(1240px, 100% - 2.5rem);
-  margin-inline: auto;
-  position: relative;
-  z-index: 2;
-}
-
-.mono-tag {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-/* Eyebrow Dot Indicator */
-.eyebrow-wn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-dark);
-}
-
-.eyebrow-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--bg-tint-blue);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.eyebrow-dot::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--blue-primary);
-}
-
-/* Buttons */
-.btn-emerald {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.4rem;
-  border-radius: 10px;
-  background: var(--emerald-primary);
-  color: #ffffff;
-  font-size: 0.85rem;
-  font-weight: 600;
-  border: 1px solid var(--emerald-primary);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-emerald:hover {
-  background: var(--emerald-hover);
-  border-color: var(--emerald-hover);
-  transform: translateY(-1px);
-}
-
-.btn-blue {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.78rem 1.45rem;
-  border-radius: 10px;
-  background: var(--blue-primary);
-  color: #ffffff;
-  font-size: 0.85rem;
-  font-weight: 600;
-  border: 1px solid var(--blue-primary);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-blue:hover {
-  background: var(--blue-hover);
-  border-color: var(--blue-hover);
-  transform: translateY(-1px);
-}
-
-.btn-dark-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.4rem;
-  border-radius: 10px;
-  background: transparent;
-  color: #ffffff;
-  font-size: 0.85rem;
-  font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-dark-outline:hover {
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.btn-light-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.4rem;
-  border-radius: 10px;
-  background: #ffffff;
-  color: var(--ink-dark);
-  font-size: 0.85rem;
-  font-weight: 600;
-  border: 1px solid var(--border-light);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-light-outline:hover {
-  border-color: var(--blue-primary);
-  color: var(--blue-primary);
-}
-
-/* Modal Backdrop */
-.modal-backdrop-wn {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: rgba(7, 18, 32, 0.72);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.25rem;
-  overflow-y: auto;
+  dialog::backdrop {
+    background-color: rgba(10, 27, 82, 0.68);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
