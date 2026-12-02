@@ -1,0 +1,36 @@
+# Git & CI
+.git
+.gitignore
+.github
+
+# Agent & editor directories
+.agent
+.agents
+.claude
+.gemini
+.hermes
+.impeccable
+.opencode
+.vscode
+.idea
+anti-slop
+
+# Dependencies & build artifacts (rebuilt cleanly inside container)
+node_modules
+dist
+dist-ssr
+build
+.svelte-kit
+
+# Design sources & local scripts (not needed for Vite production bundle)
+design
+deploy
+scripts
+
+# Environment & logs
+.env
+.env.*
+*.log
+npm-debug.log*
+README.md
+DESIGN.md

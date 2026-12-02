@@ -83,11 +83,51 @@ Pastikan **Node.js** (versi 18 atau 20 LTS ke atas) dan **npm** telah terpasang 
 
 ---
 
-## Cara Mengubah Data Konten & Placeholder
+## Cara Mengubah Data Konten
 
-Seluruh teks, daftar proyek portofolio, daftar HAKI, informasi kontak, serta penanda `[LOGO]` dan `[REAL DATA]` disimpan secara terpusat di dalam berkas:
+Seluruh teks dwibahasa (`id` / `en`), daftar layanan, katalog portofolio, tahapan kerja, dan kontak disimpan terpusat di:
 
 - `src/lib/siteData.js`
 
-Anda dapat mengubah berkas tersebut secara langsung melalui kode editor, atau menekan tombol **Buka Editor Template** di bilah atas halaman web untuk memperbarui data secara visual dan mengunduh berkas `siteData.js` yang baru.
+---
+
+## Deploy ke VPS (Docker + Auto-Pull & Auto-Build)
+
+Repositori ini menyediakan konfigurasi multi-stage **Docker (`node:22-alpine` -> `nginx:1.27-alpine`)** serta dua mekanisme otomasi *auto-pull & auto-build* yang dapat dipakai sendiri-sendiri atau bersamaan:
+
+### Opsi 1 — Otomatis Langsung di VPS (Systemd Timer, Tanpa Konfigurasi Secret)
+Cukup jalankan satu kali di VPS setelah `git clone`:
+
+```bash
+git clone https://github.com/phiintegrasi/phiintegrasi-web.git /opt/phiintegrasi-web
+cd /opt/phiintegrasi-web
+sudo ./scripts/setup-vps.sh
+```
+
+Skrip `setup-vps.sh` otomatis:
+1. Membuat `.env` dari `.env.example` (default port `4080`).
+2. Menjalankan `docker compose up -d --build`.
+3. Mengaktifkan `phiintegrasi-autodeploy.timer` yang memeriksa commit baru di GitHub setiap **60 detik**. Jika ada commit baru, VPS otomatis melakukan `git fetch/reset` + `docker compose up -d --build` + `docker image prune -f`.
+
+Perintah pemantauan di VPS:
+```bash
+docker compose ps
+sudo journalctl -u phiintegrasi-autodeploy.service -f
+./scripts/deploy.sh   # trigger pull & rebuild manual kapan saja
+```
+
+### Opsi 2 — Push-Deploy Instan via GitHub Actions SSH
+Workflow `.github/workflows/deploy.yml` selalu memvalidasi `npm run build` pada setiap push ke `master`/`main`. Jika Anda ingin deploy terpicu **instan** dari GitHub Actions via SSH begitu build lolos, tambahkan **Repository Secrets** berikut di GitHub (`Settings -> Secrets and variables -> Actions`):
+
+| Secret | Wajib | Keterangan |
+|---|---|---|
+| `VPS_HOST` | Ya | IP publik atau domain VPS |
+| `VPS_USER` | Ya | User SSH di VPS (pastikan masuk grup `docker`) |
+| `VPS_SSH_KEY` | Ya | Private key SSH khusus deploy |
+| `VPS_PORT` | Opsional | Port SSH (default `22`) |
+| `VPS_APP_DIR` | Opsional | Lokasi clone repo di VPS (default `/opt/phiintegrasi-web`) |
+
+### Reverse Proxy Domain & SSL (Opsional)
+Jika menggunakan Nginx di host VPS untuk domain `phiintegrasi.com`, salin contoh konfigurasi `deploy/nginx-vps.conf.example` ke `/etc/nginx/sites-available/phiintegrasi.com` (set `APP_BIND=127.0.0.1` pada `.env`), lalu pasang sertifikat TLS dengan `certbot --nginx`.
+
 
