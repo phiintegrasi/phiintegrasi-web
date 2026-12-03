@@ -36,7 +36,7 @@
 </script>
 
 <!-- Full-Bleed Contact Section Over the Shared Parallax Backdrop (No Navy Box Shape) -->
-<section id="kontak" class="relative z-10 scroll-mt-20 overflow-hidden py-16 sm:py-20 lg:py-24">
+<section id="contact" class="relative z-10 scroll-mt-20 overflow-hidden py-16 sm:py-20 lg:py-24">
   <!-- Subtle left-side readability gradient matching Hero -->
   <div
     aria-hidden="true"
