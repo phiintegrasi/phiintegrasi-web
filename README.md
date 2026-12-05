@@ -60,6 +60,13 @@ phiintegrasi/
 
 Pastikan **Node.js** (versi 18 atau 20 LTS ke atas) dan **npm** telah terpasang di perangkat Anda.
 
+Jika ini pertama kali Anda menjalankan proyek, salin repositori dan masuk ke direktorinya:
+
+```bash
+git clone https://github.com/phiintegrasi/phiintegrasi-web.git
+cd phiintegrasi-web
+```
+
 1. **Pasang dependensi paket:**
    ```bash
    npm install
